@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendor Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">VM</span>
+      <div class="brand-text">
+        <strong>Ledger</strong>
+        <span>Vendor Management</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-tab="dashboard"><span class="nav-num">01</span>Dashboard</button>
+      <button class="nav-item" data-tab="vendors"><span class="nav-num">02</span>Vendors</button>
+      <button class="nav-item" data-tab="products"><span class="nav-num">03</span>Products</button>
+      <button class="nav-item" data-tab="orders"><span class="nav-num">04</span>Purchase Orders</button>
+      <button class="nav-item" data-tab="invoices"><span class="nav-num">05</span>Invoices &amp; Payments</button>
+      <button class="nav-item" data-tab="ratings"><span class="nav-num">06</span>Ratings</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="pulse"></div>
+      <span id="server-status">connecting…</span>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="tab active" id="tab-dashboard">
+      <header class="tab-head">
+        <h1>Dashboard</h1>
+        <p>Ledger overview — everything owed, everything collected.</p>
+      </header>
+
+      <div class="stat-grid" id="stat-grid">
+        <div class="stat-card"><span class="stat-label">Vendors</span><span class="stat-value" id="stat-vendors">—</span></div>
+        <div class="stat-card"><span class="stat-label">Purchase Orders</span><span class="stat-value" id="stat-orders">—</span></div>
+        <div class="stat-card"><span class="stat-label">Invoices</span><span class="stat-value" id="stat-invoices">—</span></div>
+        <div class="stat-card accent"><span class="stat-label">Invoiced</span><span class="stat-value" id="stat-invoiced">—</span></div>
+        <div class="stat-card good"><span class="stat-label">Collected</span><span class="stat-value" id="stat-collected">—</span></div>
+        <div class="stat-card bad"><span class="stat-label">Pending Dues</span><span class="stat-value" id="stat-pending">—</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Top Rated Vendors</h2>
+        </div>
+        <div id="top-vendors" class="rank-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ VENDORS ============ -->
+    <section class="tab" id="tab-vendors">
+      <header class="tab-head">
+        <h1>Vendors</h1>
+        <p>Register and track every vendor in the ledger.</p>
+      </header>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Register a vendor</h2>
+        </div>
+        <form id="form-vendor" class="form-grid">
+          <input name="name" placeholder="Contact name" required>
+          <input name="email" type="email" placeholder="Email" required>
+          <input name="password" type="password" placeholder="Password (min 4 chars)" required>
+          <input name="businessName" placeholder="Business name" required>
+          <input name="gstNumber" placeholder="GST number" required>
+          <input name="category" placeholder="Category (e.g. Electronics)" required>
+          <button type="submit" class="btn primary">Register Vendor</button>
+        </form>
+        <p class="form-msg" id="msg-vendor"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>All vendors</h2>
+          <span class="stamp" id="count-vendors">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Business</th><th>Contact</th><th>Category</th><th>Products</th><th>Avg Rating</th></tr></thead>
+            <tbody id="table-vendors"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS ============ -->
+    <section class="tab" id="tab-products">
+      <header class="tab-head">
+        <h1>Products</h1>
+        <p>Catalog of items each vendor supplies, with live stock levels.</p>
+      </header>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Add a product</h2></div>
+        <form id="form-product" class="form-grid">
+          <select name="vendorId" id="select-vendor-product" required></select>
+          <input name="name" placeholder="Product name" required>
+          <input name="description" placeholder="Description">
+          <input name="price" type="number" step="0.01" min="0" placeholder="Price (₹)" required>
+          <input name="stock" type="number" min="0" placeholder="Stock quantity" required>
+          <button type="submit" class="btn primary">Add Product</button>
+        </form>
+        <p class="form-msg" id="msg-product"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>All products</h2>
+          <span class="stamp" id="count-products">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Vendor</th><th>Price</th><th>Stock</th></tr></thead>
+            <tbody id="table-products"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ORDERS ============ -->
+    <section class="tab" id="tab-orders">
+      <header class="tab-head">
+        <h1>Purchase Orders</h1>
+        <p>Raise an order against a vendor's product and move it through its lifecycle.</p>
+      </header>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Create purchase order</h2></div>
+        <form id="form-order" class="form-grid">
+          <select name="vendorId" id="select-vendor-order" required></select>
+          <select name="productId" id="select-product-order" required><option value="">Select a vendor first</option></select>
+          <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+          <button type="submit" class="btn primary">Create Order</button>
+        </form>
+        <p class="form-msg" id="msg-order"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Update order status</h2></div>
+        <form id="form-order-status" class="form-grid">
+          <select name="orderId" id="select-order-status" required></select>
+          <select name="status" required>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="SHIPPED">Shipped</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+          <button type="submit" class="btn ghost">Update Status</button>
+        </form>
+        <p class="form-msg" id="msg-order-status"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>All purchase orders</h2>
+          <span class="stamp" id="count-orders">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PO#</th><th>Vendor</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="table-orders"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INVOICES ============ -->
+    <section class="tab" id="tab-invoices">
+      <header class="tab-head">
+        <h1>Invoices &amp; Payments</h1>
+        <p>Generate an invoice from a purchase order and record payments against it.</p>
+      </header>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Generate invoice</h2></div>
+        <form id="form-invoice" class="form-grid">
+          <select name="orderId" id="select-order-invoice" required></select>
+          <input name="dueDays" type="number" min="1" placeholder="Due in (days)" value="15" required>
+          <button type="submit" class="btn primary">Generate Invoice</button>
+        </form>
+        <p class="form-msg" id="msg-invoice"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Record payment</h2></div>
+        <form id="form-payment" class="form-grid">
+          <select name="invoiceId" id="select-invoice-payment" required></select>
+          <input name="amount" type="number" step="0.01" min="0.01" placeholder="Amount (₹)" required>
+          <select name="mode" required>
+            <option value="UPI">UPI</option>
+            <option value="CASH">Cash</option>
+            <option value="BANK_TRANSFER">Bank Transfer</option>
+            <option value="CHEQUE">Cheque</option>
+          </select>
+          <button type="submit" class="btn primary">Record Payment</button>
+        </form>
+        <p class="form-msg" id="msg-payment"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>All invoices</h2>
+          <span class="stamp" id="count-invoices">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Inv#</th><th>PO#</th><th>Vendor</th><th>Total</th><th>Pending</th><th>Status</th><th>Due</th></tr></thead>
+            <tbody id="table-invoices"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RATINGS ============ -->
+    <section class="tab" id="tab-ratings">
+      <header class="tab-head">
+        <h1>Vendor Ratings</h1>
+        <p>Score vendor performance from 1 (poor) to 5 (excellent).</p>
+      </header>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Rate a vendor</h2></div>
+        <form id="form-rating" class="form-grid">
+          <select name="vendorId" id="select-vendor-rating" required></select>
+          <select name="score" required>
+            <option value="5">5 — Excellent</option>
+            <option value="4">4 — Good</option>
+            <option value="3">3 — Average</option>
+            <option value="2">2 — Below Average</option>
+            <option value="1">1 — Poor</option>
+          </select>
+          <input name="remark" placeholder="Remark">
+          <button type="submit" class="btn primary">Submit Rating</button>
+        </form>
+        <p class="form-msg" id="msg-rating"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Vendor performance</h2></div>
+        <div id="rating-cards" class="rating-cards"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
